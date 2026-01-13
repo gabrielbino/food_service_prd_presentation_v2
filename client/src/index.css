@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Merriweather:wght@400;700&display=swap');
 
 @custom-variant dark (&:is(.dark *));
 
@@ -43,15 +44,15 @@
 }
 
 :root {
-  --primary: var(--color-blue-700);
-  --primary-foreground: var(--color-blue-50);
-  --sidebar-primary: var(--color-blue-600);
-  --sidebar-primary-foreground: var(--color-blue-50);
-  --chart-1: var(--color-blue-300);
-  --chart-2: var(--color-blue-500);
-  --chart-3: var(--color-blue-600);
-  --chart-4: var(--color-blue-700);
-  --chart-5: var(--color-blue-800);
+  --primary: oklch(0.55 0.2 250);
+  --primary-foreground: oklch(0.98 0.001 286.375);
+  --sidebar-primary: oklch(0.5 0.22 250);
+  --sidebar-primary-foreground: oklch(0.98 0.001 286.375);
+  --chart-1: oklch(0.7 0.15 250);
+  --chart-2: oklch(0.6 0.18 250);
+  --chart-3: oklch(0.55 0.2 250);
+  --chart-4: oklch(0.5 0.22 250);
+  --chart-5: oklch(0.45 0.24 250);
   --radius: 0.65rem;
   --background: oklch(1 0 0);
   --foreground: oklch(0.235 0.015 65);
