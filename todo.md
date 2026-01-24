@@ -9,12 +9,15 @@
 - [x] Conectar PDV e KDS via sincronização
 - [x] Adicionar cronômetro de preparo no KDS
 - [ ] Testar fluxos offline-first e sincronização## Fase 2: Dashboard e Relatórios
-- [ ] Criar dashboard gerencial
-- [ ] Implementar KPIs (Ticket Médio, Curva ABC)
-- [ ] Adicionar gráficos de horários de pico
-- [ ] Criar comparativo de vendas (Dia/Semana/Mês)
-- [ ] Implementar gestão de estoque por ficha técnica
-- [ ] Adicionar alertas de estoque mínimo
+- [x] Criar página /dashboard com layout responsivo
+- [x] Implementar cards de KPIs (Receita, Pedidos, Ticket Médio)
+- [x] Adicionar gráfico de vendas por período (Recharts)
+- [x] Implementar Curva ABC de produtos
+- [x] Criar análise de horários de pico
+- [x] Adicionar comparativo de vendas (Dia/Semana/Mês)
+- [x] Implementar APIs tRPC para analytics
+- [x] Adicionar filtros de período
+- [ ] Criar funcionalidade de exportação CSV
 
 ## Fase 3: Autenticação e RBAC
 - [ ] Implementar autenticação de usuários

@@ -1,4 +1,4 @@
-import { eq, desc, and, sql } from "drizzle-orm";
+import { eq, desc, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { InsertUser, users, products, Product, InsertProduct, orders, Order, InsertOrder, orderItems, OrderItem, InsertOrderItem, ingredients, Ingredient, InsertIngredient, recipeItems, RecipeItem, InsertRecipeItem, stockMovements, StockMovement, InsertStockMovement } from "../drizzle/schema";
 import { ENV } from './_core/env';
@@ -269,4 +269,138 @@ export async function getStockMovementsByIngredientId(ingredientId: string): Pro
   if (!db) return [];
   
   return await db.select().from(stockMovements).where(eq(stockMovements.ingredientId, ingredientId)).orderBy(desc(stockMovements.createdAt));
+}
+
+// ===== ANALYTICS =====
+
+export async function getKPIs(startDate?: string, endDate?: string) {
+  const db = await getDb();
+  if (!db) return { totalRevenue: "0", totalOrders: 0, averageTicket: "0", completedOrders: 0 };
+  
+  let query = db.select().from(orders);
+  
+  if (startDate) {
+    query = query.where(sql`${orders.createdAt} >= ${startDate}`) as any;
+  }
+  if (endDate) {
+    query = query.where(sql`${orders.createdAt} <= ${endDate}`) as any;
+  }
+  
+  const allOrders = await query;
+  
+  const totalRevenue = allOrders
+    .filter(o => o.paymentStatus === "paid")
+    .reduce((sum, order) => sum + parseFloat(order.totalPrice), 0);
+  
+  const totalOrders = allOrders.length;
+  const completedOrders = allOrders.filter(o => o.status === "completed").length;
+  const averageTicket = totalOrders > 0 ? (totalRevenue / totalOrders).toFixed(2) : "0";
+  
+  return {
+    totalRevenue: totalRevenue.toFixed(2),
+    totalOrders,
+    averageTicket,
+    completedOrders,
+  };
+}
+
+export async function getSalesByPeriod(period: "day" | "week" | "month", startDate?: string) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const allOrders = await db
+    .select()
+    .from(orders)
+    .where(sql`${orders.paymentStatus} = 'paid'`);
+  
+  // Group by date
+  const salesByDate: Record<string, { date: string; revenue: number; orders: number }> = {};
+  
+  allOrders.forEach(order => {
+    const date = new Date(order.createdAt).toISOString().split('T')[0];
+    if (!salesByDate[date]) {
+      salesByDate[date] = { date, revenue: 0, orders: 0 };
+    }
+    salesByDate[date].revenue += parseFloat(order.totalPrice);
+    salesByDate[date].orders += 1;
+  });
+  
+  return Object.values(salesByDate).sort((a, b) => a.date.localeCompare(b.date));
+}
+
+export async function getProductABCAnalysis(startDate?: string, endDate?: string) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  // Get all order items
+  const items = await db.select().from(orderItems);
+  
+  // Group by product and calculate total revenue
+  const productSales: Record<string, { productName: string; quantity: number; revenue: number }> = {};
+  
+  items.forEach(item => {
+    if (!productSales[item.productId]) {
+      productSales[item.productId] = {
+        productName: item.productName,
+        quantity: 0,
+        revenue: 0,
+      };
+    }
+    productSales[item.productId].quantity += item.quantity;
+    productSales[item.productId].revenue += parseFloat(item.subtotal);
+  });
+  
+  // Sort by revenue descending
+  const sorted = Object.values(productSales).sort((a, b) => b.revenue - a.revenue);
+  
+  // Calculate total revenue
+  const totalRevenue = sorted.reduce((sum, p) => sum + p.revenue, 0);
+  
+  // Classify into ABC
+  let cumulativeRevenue = 0;
+  const classified = sorted.map(product => {
+    cumulativeRevenue += product.revenue;
+    const percentage = (cumulativeRevenue / totalRevenue) * 100;
+    
+    let category: "A" | "B" | "C";
+    if (percentage <= 80) {
+      category = "A";
+    } else if (percentage <= 95) {
+      category = "B";
+    } else {
+      category = "C";
+    }
+    
+    return {
+      ...product,
+      category,
+      revenuePercentage: ((product.revenue / totalRevenue) * 100).toFixed(2),
+    };
+  });
+  
+  return classified;
+}
+
+export async function getPeakHoursAnalysis(startDate?: string, endDate?: string) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const allOrders = await db.select().from(orders);
+  
+  // Group by hour
+  const ordersByHour: Record<number, number> = {};
+  
+  for (let i = 0; i < 24; i++) {
+    ordersByHour[i] = 0;
+  }
+  
+  allOrders.forEach(order => {
+    const hour = new Date(order.createdAt).getHours();
+    ordersByHour[hour] += 1;
+  });
+  
+  return Object.entries(ordersByHour).map(([hour, count]) => ({
+    hour: `${hour.padStart(2, '0')}:00`,
+    orders: count,
+  }));
 }

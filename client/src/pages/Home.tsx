@@ -62,23 +62,25 @@ export default function Home() {
             </Card>
           </Link>
 
-          <Card className="cursor-pointer hover:shadow-lg transition-all hover:scale-105 opacity-60">
-            <CardHeader>
-              <div className="w-16 h-16 bg-green-100 rounded-lg flex items-center justify-center mb-4">
-                <BarChart3 className="w-8 h-8 text-green-600" />
-              </div>
-              <CardTitle>Dashboard</CardTitle>
-              <CardDescription>Relatórios e KPIs</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <p className="text-sm text-gray-600 mb-4">
-                Análise de vendas, ticket médio e curva ABC
-              </p>
-              <Button className="w-full" variant="outline" disabled>
-                Em Breve
-              </Button>
-            </CardContent>
-          </Card>
+          <Link href="/dashboard">
+            <Card className="cursor-pointer hover:shadow-lg transition-all hover:scale-105">
+              <CardHeader>
+                <div className="w-16 h-16 bg-green-100 rounded-lg flex items-center justify-center mb-4">
+                  <BarChart3 className="w-8 h-8 text-green-600" />
+                </div>
+                <CardTitle>Dashboard</CardTitle>
+                <CardDescription>Relatórios e KPIs</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-gray-600 mb-4">
+                  Análise de vendas, ticket médio e curva ABC
+                </p>
+                <Button className="w-full bg-green-600 hover:bg-green-700">
+                  Acessar Dashboard <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </CardContent>
+            </Card>
+          </Link>
         </div>
 
         <div className="mt-16 text-center">

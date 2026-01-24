@@ -182,6 +182,45 @@ export const appRouter = router({
         return await db.createRecipeItem(input);
       }),
   }),
+
+  // Analytics
+  analytics: router({
+    getKPIs: protectedProcedure
+      .input(z.object({
+        startDate: z.string().optional(),
+        endDate: z.string().optional(),
+      }))
+      .query(async ({ input }) => {
+        return await db.getKPIs(input.startDate, input.endDate);
+      }),
+    
+    getSalesByPeriod: protectedProcedure
+      .input(z.object({
+        period: z.enum(["day", "week", "month"]),
+        startDate: z.string().optional(),
+      }))
+      .query(async ({ input }) => {
+        return await db.getSalesByPeriod(input.period, input.startDate);
+      }),
+    
+    getProductABC: protectedProcedure
+      .input(z.object({
+        startDate: z.string().optional(),
+        endDate: z.string().optional(),
+      }))
+      .query(async ({ input }) => {
+        return await db.getProductABCAnalysis(input.startDate, input.endDate);
+      }),
+    
+    getPeakHours: protectedProcedure
+      .input(z.object({
+        startDate: z.string().optional(),
+        endDate: z.string().optional(),
+      }))
+      .query(async ({ input }) => {
+        return await db.getPeakHoursAnalysis(input.startDate, input.endDate);
+      }),
+  }),
 });
 
 export type AppRouter = typeof appRouter;
