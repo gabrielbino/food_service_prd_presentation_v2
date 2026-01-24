@@ -532,3 +532,26 @@ export async function getStockConsumptionReport(startDate?: string, endDate?: st
   
   return result.sort((a, b) => b.totalConsumed - a.totalConsumed);
 }
+
+
+// ===== USER MANAGEMENT =====
+
+/**
+ * Get all users (Admin only)
+ */
+export async function getAllUsers() {
+  const db = await getDb();
+  if (!db) return [];
+  
+  return await db.select().from(users);
+}
+
+/**
+ * Update user role (Admin only)
+ */
+export async function updateUserRole(userId: number, role: "admin" | "user"): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  await db.update(users).set({ role }).where(eq(users.id, userId));
+}

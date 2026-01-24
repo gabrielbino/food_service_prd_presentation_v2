@@ -30,10 +30,13 @@
 - [x] Implementar testes para gestão de estoque
 
 ## Fase 4: Autenticação e RBAC
-- [ ] Implementar autenticação de usuários
-- [ ] Criar papéis (Admin, Operador, Garçom)
-- [ ] Adicionar controle de permissões por papel
-- [ ] Proteger rotas sensíveis
+- [x] Configurar autenticação com Manus OAuth
+- [x] Criar middleware de autorização por papel (adminProcedure)
+- [x] Proteger rotas de analytics e relatórios (apenas Admin)
+- [x] Proteger ações de exclusão e alteração de preços (apenas Admin)
+- [x] Criar interface de gestão de usuários
+- [x] Adicionar controle de acesso no frontend (ocultar botões por papel)
+- [x] Criar testes para RBAC
 
 ## Fase 4: Integrações Externas (Futuro)
 - [ ] Integração com API de NFC-e

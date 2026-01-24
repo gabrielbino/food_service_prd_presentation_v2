@@ -1,7 +1,7 @@
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
+import { publicProcedure, protectedProcedure, adminProcedure, router } from "./_core/trpc";
 import { z } from "zod";
 import * as db from "./db";
 
@@ -45,7 +45,7 @@ export const appRouter = router({
         return await db.createProduct(input);
       }),
     
-    update: protectedProcedure
+    update: adminProcedure
       .input(z.object({
         id: z.string(),
         changes: z.object({
@@ -193,7 +193,7 @@ export const appRouter = router({
 
   // Analytics
   analytics: router({
-    getKPIs: protectedProcedure
+    getKPIs: adminProcedure
       .input(z.object({
         startDate: z.string().optional(),
         endDate: z.string().optional(),
@@ -202,7 +202,7 @@ export const appRouter = router({
         return await db.getKPIs(input.startDate, input.endDate);
       }),
     
-    getSalesByPeriod: protectedProcedure
+    getSalesByPeriod: adminProcedure
       .input(z.object({
         period: z.enum(["day", "week", "month"]),
         startDate: z.string().optional(),
@@ -211,7 +211,7 @@ export const appRouter = router({
         return await db.getSalesByPeriod(input.period, input.startDate);
       }),
     
-    getProductABC: protectedProcedure
+    getProductABC: adminProcedure
       .input(z.object({
         startDate: z.string().optional(),
         endDate: z.string().optional(),
@@ -220,7 +220,7 @@ export const appRouter = router({
         return await db.getProductABCAnalysis(input.startDate, input.endDate);
       }),
     
-    getPeakHours: protectedProcedure
+    getPeakHours: adminProcedure
       .input(z.object({
         startDate: z.string().optional(),
         endDate: z.string().optional(),
@@ -232,11 +232,11 @@ export const appRouter = router({
 
   // Stock Management
   stock: router({
-    getLowStock: protectedProcedure.query(async () => {
+    getLowStock: adminProcedure.query(async () => {
       return await db.getLowStockIngredients();
     }),
     
-    getConsumptionReport: protectedProcedure
+    getConsumptionReport: adminProcedure
       .input(z.object({
         startDate: z.string().optional(),
         endDate: z.string().optional(),
@@ -245,7 +245,7 @@ export const appRouter = router({
         return await db.getStockConsumptionReport(input.startDate, input.endDate);
       }),
     
-    addStock: protectedProcedure
+    addStock: adminProcedure
       .input(z.object({
         ingredientId: z.string(),
         quantity: z.string(),
@@ -276,6 +276,23 @@ export const appRouter = router({
           createdBy: ctx.user?.id || null,
         });
         
+        return { success: true };
+      }),
+  }),
+
+  // User Management (Admin only)
+  users: router({
+    list: adminProcedure.query(async () => {
+      return await db.getAllUsers();
+    }),
+    
+    updateRole: adminProcedure
+      .input(z.object({
+        userId: z.number(),
+        role: z.enum(["admin", "user"]),
+      }))
+      .mutation(async ({ input }) => {
+        await db.updateUserRole(input.userId, input.role);
         return { success: true };
       }),
   }),
