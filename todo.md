@@ -19,7 +19,17 @@
 - [x] Adicionar filtros de período
 - [ ] Criar funcionalidade de exportação CSV
 
-## Fase 3: Autenticação e RBAC
+## Fase 3: Gestão de Estoque
+- [x] Implementar baixa automática de ingredientes ao criar pedido
+- [x] Criar função para calcular consumo baseado em ficha técnica
+- [x] Adicionar registro de movimentações de estoque
+- [x] Criar interface de gestão de ingredientes
+- [x] Implementar alertas visuais de estoque mínimo
+- [x] Adicionar histórico de movimentações
+- [x] Criar relatório de consumo de ingredientes
+- [x] Implementar testes para gestão de estoque
+
+## Fase 4: Autenticação e RBAC
 - [ ] Implementar autenticação de usuários
 - [ ] Criar papéis (Admin, Operador, Garçom)
 - [ ] Adicionar controle de permissões por papel

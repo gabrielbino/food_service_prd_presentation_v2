@@ -8,6 +8,7 @@ import Home from "./pages/Home";
 import PDV from "./pages/PDV";
 import KDS from "./pages/KDS";
 import Dashboard from "./pages/Dashboard";
+import Stock from "./pages/Stock";
 
 function Router() {
   // make sure to consider if you need authentication for certain routes
@@ -17,6 +18,7 @@ function Router() {
       <Route path={"/pdv"} component={PDV} />
       <Route path={"/kds"} component={KDS} />
       <Route path={"/dashboard"} component={Dashboard} />
+      <Route path={"/stock"} component={Stock} />
       <Route path={"/404"} component={NotFound} />
       {/* Final fallback route */}
       <Route component={NotFound} />

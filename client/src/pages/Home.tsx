@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ChefHat, ShoppingCart, BarChart3, ArrowRight } from "lucide-react";
+import { ChefHat, ShoppingCart, BarChart3, ArrowRight, Package } from "lucide-react";
 import { Link } from "wouter";
 
 export default function Home() {
@@ -77,6 +77,26 @@ export default function Home() {
                 </p>
                 <Button className="w-full bg-green-600 hover:bg-green-700">
                   Acessar Dashboard <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </CardContent>
+            </Card>
+          </Link>
+
+          <Link href="/stock">
+            <Card className="cursor-pointer hover:shadow-lg transition-all hover:scale-105">
+              <CardHeader>
+                <div className="w-16 h-16 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
+                  <Package className="w-8 h-8 text-purple-600" />
+                </div>
+                <CardTitle>Estoque</CardTitle>
+                <CardDescription>Gestão de Ingredientes</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-gray-600 mb-4">
+                  Controle de estoque e alertas de nível mínimo
+                </p>
+                <Button className="w-full bg-purple-600 hover:bg-purple-700">
+                  Gerenciar Estoque <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
               </CardContent>
             </Card>

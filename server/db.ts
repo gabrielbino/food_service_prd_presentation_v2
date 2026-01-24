@@ -404,3 +404,131 @@ export async function getPeakHoursAnalysis(startDate?: string, endDate?: string)
     orders: count,
   }));
 }
+
+
+// ===== STOCK MANAGEMENT =====
+
+/**
+ * Process automatic stock deduction based on recipe items
+ * Called when an order is created
+ */
+export async function processStockDeduction(orderId: string): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  
+  // Get all items from the order
+  const items = await db.select().from(orderItems).where(eq(orderItems.orderId, orderId));
+  
+  for (const item of items) {
+    // Get recipe items for this product
+    const recipeItemsList = await db
+      .select()
+      .from(recipeItems)
+      .where(eq(recipeItems.productId, item.productId));
+    
+    // Deduct stock for each ingredient
+    for (const recipe of recipeItemsList) {
+      const quantityToDeduct = parseFloat(recipe.quantityUsed) * item.quantity;
+      
+      // Get current stock
+      const ingredient = await db
+        .select()
+        .from(ingredients)
+        .where(eq(ingredients.id, recipe.ingredientId))
+        .limit(1);
+      
+      if (ingredient.length > 0) {
+        const currentStock = parseFloat(ingredient[0].stockQuantity || "0");
+        const newStock = Math.max(0, currentStock - quantityToDeduct);
+        
+        // Update stock
+        await db
+          .update(ingredients)
+          .set({ stockQuantity: newStock.toString() })
+          .where(eq(ingredients.id, recipe.ingredientId));
+        
+        // Create stock movement record
+        await createStockMovement({
+          ingredientId: recipe.ingredientId,
+          type: "sale",
+          quantity: quantityToDeduct.toString(),
+          orderId: orderId,
+          notes: `${item.productName} (${item.quantity}x)`,
+          createdBy: null,
+        });
+      }
+    }
+  }
+}
+
+/**
+ * Get ingredients with low stock (below minimum alert threshold)
+ */
+export async function getLowStockIngredients(): Promise<Ingredient[]> {
+  const db = await getDb();
+  if (!db) return [];
+  
+  const allIngredients = await db.select().from(ingredients);
+  
+  return allIngredients.filter(ingredient => {
+    const stock = parseFloat(ingredient.stockQuantity || "0");
+    const minAlert = parseFloat(ingredient.minStockAlert || "0");
+    return stock <= minAlert && minAlert > 0;
+  });
+}
+
+/**
+ * Get stock consumption report by ingredient
+ */
+export async function getStockConsumptionReport(startDate?: string, endDate?: string) {
+  const db = await getDb();
+  if (!db) return [];
+  
+  let movements = await db.select().from(stockMovements).where(eq(stockMovements.type, "sale"));
+  
+  // Filter by date if provided
+  if (startDate || endDate) {
+    movements = movements.filter(m => {
+      const movementDate = new Date(m.createdAt).toISOString().split('T')[0];
+      if (startDate && movementDate < startDate) return false;
+      if (endDate && movementDate > endDate) return false;
+      return true;
+    });
+  }
+  
+  // Group by ingredient
+  const consumptionByIngredient: Record<string, { ingredientId: string; totalConsumed: number; movementCount: number }> = {};
+  
+  for (const movement of movements) {
+    if (!consumptionByIngredient[movement.ingredientId]) {
+      consumptionByIngredient[movement.ingredientId] = {
+        ingredientId: movement.ingredientId,
+        totalConsumed: 0,
+        movementCount: 0,
+      };
+    }
+    consumptionByIngredient[movement.ingredientId].totalConsumed += parseFloat(movement.quantity);
+    consumptionByIngredient[movement.ingredientId].movementCount += 1;
+  }
+  
+  // Get ingredient details
+  const result = [];
+  for (const consumption of Object.values(consumptionByIngredient)) {
+    const ingredient = await db
+      .select()
+      .from(ingredients)
+      .where(eq(ingredients.id, consumption.ingredientId))
+      .limit(1);
+    
+    if (ingredient.length > 0) {
+      result.push({
+        ...consumption,
+        ingredientName: ingredient[0].name,
+        unit: ingredient[0].unit,
+        currentStock: ingredient[0].stockQuantity,
+      });
+    }
+  }
+  
+  return result.sort((a, b) => b.totalConsumed - a.totalConsumed);
+}

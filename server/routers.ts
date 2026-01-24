@@ -121,6 +121,14 @@ export const appRouter = router({
           });
         }
         
+        // Process automatic stock deduction
+        try {
+          await db.processStockDeduction(order.id);
+        } catch (error) {
+          console.error("[Stock] Failed to process stock deduction:", error);
+          // Don't fail the order creation if stock deduction fails
+        }
+        
         return order;
       }),
     
@@ -219,6 +227,56 @@ export const appRouter = router({
       }))
       .query(async ({ input }) => {
         return await db.getPeakHoursAnalysis(input.startDate, input.endDate);
+      }),
+  }),
+
+  // Stock Management
+  stock: router({
+    getLowStock: protectedProcedure.query(async () => {
+      return await db.getLowStockIngredients();
+    }),
+    
+    getConsumptionReport: protectedProcedure
+      .input(z.object({
+        startDate: z.string().optional(),
+        endDate: z.string().optional(),
+      }))
+      .query(async ({ input }) => {
+        return await db.getStockConsumptionReport(input.startDate, input.endDate);
+      }),
+    
+    addStock: protectedProcedure
+      .input(z.object({
+        ingredientId: z.string(),
+        quantity: z.string(),
+        notes: z.string().optional(),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        // Get current stock
+        const ingredients = await db.getAllIngredients();
+        const ingredient = ingredients.find(i => i.id === input.ingredientId);
+        
+        if (!ingredient) {
+          throw new Error("Ingredient not found");
+        }
+        
+        const currentStock = parseFloat(ingredient.stockQuantity || "0");
+        const addQuantity = parseFloat(input.quantity);
+        const newStock = currentStock + addQuantity;
+        
+        // Update stock
+        await db.updateIngredientStock(input.ingredientId, newStock.toString());
+        
+        // Create movement record
+        await db.createStockMovement({
+          ingredientId: input.ingredientId,
+          type: "purchase",
+          quantity: input.quantity,
+          notes: input.notes || "Compra de estoque",
+          createdBy: ctx.user?.id || null,
+        });
+        
+        return { success: true };
       }),
   }),
 });
